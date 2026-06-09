@@ -1,0 +1,12 @@
+# .gitignore
+
+# secrets
+.env
+*.env
+.env.*
+*.tfvars
+
+# cleaning up
+*terraform.lock*
+/.terraform
+*.tfstate*
