@@ -12,7 +12,7 @@ resource "proxmox_virtual_environment_vm" "ubuntu_vm" {
 
   initialization {
     # uncomment and specify the datastore for cloud-init disk if default `local-lvm` is not available
-     datastore_id = "local-zfs"
+    datastore_id = "local-zfs"
 
     ip_config {
       ipv4 {
@@ -42,11 +42,11 @@ resource "proxmox_virtual_environment_vm" "ubuntu_vm" {
 
 
 resource "proxmox_download_file" "ubuntu_cloud_image" {
-  content_type = "import"
-  datastore_id = "local"
-  file_name = "resolute-server-cloudimg-amd64.img.qcow2"
-  node_name    = var.node_name
-  url = "https://cloud-images.ubuntu.com/resolute/current/resolute-server-cloudimg-amd64.img"
-    checksum = "dced94c031cc1f23dee14419a3723a5b110df9938de0ac31913a2bfd07c755b4"
-    checksum_algorithm = "sha256"
+  content_type       = "import"
+  datastore_id       = "local"
+  file_name          = "resolute-server-cloudimg-amd64.img.qcow2"
+  node_name          = var.node_name
+  url                = "https://cloud-images.ubuntu.com/resolute/current/resolute-server-cloudimg-amd64.img"
+  checksum           = "dced94c031cc1f23dee14419a3723a5b110df9938de0ac31913a2bfd07c755b4"
+  checksum_algorithm = "sha256"
 }
