@@ -1,3 +1,8 @@
+variable "cloud_image_id" {
+  type        = string
+  description = "ID for the cloud image to use for the VM"
+}
+
 variable "target_node" {
   type        = string
   description = "Target Proxmox node name"

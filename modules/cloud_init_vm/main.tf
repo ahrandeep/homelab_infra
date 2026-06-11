@@ -1,29 +1,64 @@
 data "local_sensitive_file" "ssh_public_key" {
   filename = pathexpand("~/.ssh/id_ed25519.pub")
+}
 
+resource "proxmox_virtual_environment_file" "cloud_config" {
+  content_type = "snippets"
+  datastore_id = "local"
+  node_name    = var.target_node
+
+  source_raw {
+    file_name = "${var.target_node}-${var.name}.cloud-config.yaml"
+    data      = <<-EOF
+    #cloud-config
+    hostname: ${var.name}
+    package_update: true
+    package_upgrade: true
+    packages:
+      - qemu-guest-agent
+    users:
+      - default
+      - name: ubuntu
+        groups: sudo
+        shell: /bin/bash
+        ssh-authorized-keys:
+          - "${trimspace(data.local_sensitive_file.ssh_public_key.content)}"
+        sudo: ALL=(ALL) NOPASSWD:ALL
+    runcmd:
+      - systemctl enable qemu-guest-agent
+      - reboot
+    EOF
+  }
 }
 
 resource "proxmox_virtual_environment_vm" "ubuntu_vm" {
   name      = var.name
   node_name = var.target_node
 
-  # should be true if qemu agent is not installed / enabled on the VM
+  agent {
+    enabled = true
+    timeout = "5m"
+  }
+
   stop_on_destroy = true
 
   initialization {
-    # uncomment and specify the datastore for cloud-init disk if default `local-lvm` is not available
-    datastore_id = "local-zfs"
+    user_data_file_id = proxmox_virtual_environment_file.cloud_config.id
+    datastore_id      = var.data_store
 
     ip_config {
       ipv4 {
         address = "dhcp"
       }
     }
+  }
 
-    user_account {
-      username = "ubuntu"
-      keys     = [trimspace(data.local_sensitive_file.ssh_public_key.content)]
-    }
+  bios    = "ovmf"
+  machine = "q35"
+
+  efi_disk {
+    datastore_id = var.data_store
+    type         = "4m"
   }
 
   cpu {
@@ -37,7 +72,7 @@ resource "proxmox_virtual_environment_vm" "ubuntu_vm" {
 
   disk {
     datastore_id = var.data_store
-    import_from  = proxmox_download_file.ubuntu_cloud_image.id
+    import_from  = var.cloud_image_id
     interface    = "virtio0"
     iothread     = true
     discard      = "on"
@@ -47,15 +82,8 @@ resource "proxmox_virtual_environment_vm" "ubuntu_vm" {
   network_device {
     bridge = var.network_device
   }
-}
 
-
-resource "proxmox_download_file" "ubuntu_cloud_image" {
-  content_type       = "import"
-  datastore_id       = "local"
-  file_name          = "resolute-server-cloudimg-amd64.img.qcow2"
-  node_name          = var.target_node
-  url                = "https://cloud-images.ubuntu.com/resolute/current/resolute-server-cloudimg-amd64.img"
-  checksum           = "dced94c031cc1f23dee14419a3723a5b110df9938de0ac31913a2bfd07c755b4"
-  checksum_algorithm = "sha256"
+  operating_system {
+    type = "l26"
+  }
 }
