@@ -1,9 +1,12 @@
-variable "proxmox_node_name" {
-  type        = string
-  description = "Proxmox node name"
-}
-
-variable "proxmox_data_store" {
-  type        = string
-  description = "Id for proxmox data store"
+# Loaded from terraform.tfvars
+variable "target_servers" {
+  type = list(object({
+    target_node    = string
+    name           = string
+    cpu            = number
+    memory         = number
+    network_device = string
+    data_store     = string
+  }))
+  description = "List of VMs to create with desired config"
 }

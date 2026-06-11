@@ -4,8 +4,8 @@ data "local_sensitive_file" "ssh_public_key" {
 }
 
 resource "proxmox_virtual_environment_vm" "ubuntu_vm" {
-  name      = "test-ubuntu"
-  node_name = var.node_name
+  name      = var.name
+  node_name = var.target_node
 
   # should be true if qemu agent is not installed / enabled on the VM
   stop_on_destroy = true
@@ -26,8 +26,17 @@ resource "proxmox_virtual_environment_vm" "ubuntu_vm" {
     }
   }
 
+  cpu {
+    cores = var.cpu
+    type  = "host"
+  }
+
+  memory {
+    dedicated = var.memory
+  }
+
   disk {
-    datastore_id = var.vm_data_store
+    datastore_id = var.data_store
     import_from  = proxmox_download_file.ubuntu_cloud_image.id
     interface    = "virtio0"
     iothread     = true
@@ -36,7 +45,7 @@ resource "proxmox_virtual_environment_vm" "ubuntu_vm" {
   }
 
   network_device {
-    bridge = var.vm_network_device
+    bridge = var.network_device
   }
 }
 
@@ -45,7 +54,7 @@ resource "proxmox_download_file" "ubuntu_cloud_image" {
   content_type       = "import"
   datastore_id       = "local"
   file_name          = "resolute-server-cloudimg-amd64.img.qcow2"
-  node_name          = var.node_name
+  node_name          = var.target_node
   url                = "https://cloud-images.ubuntu.com/resolute/current/resolute-server-cloudimg-amd64.img"
   checksum           = "dced94c031cc1f23dee14419a3723a5b110df9938de0ac31913a2bfd07c755b4"
   checksum_algorithm = "sha256"
