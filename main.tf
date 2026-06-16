@@ -35,6 +35,7 @@ module "cloud_init_vm" {
 
 
 output "vm_ipv4_address" {
+  depends_on = [module.cloud_init_vm]
   value = {
     for name, _ in local.target_servers :
     name => module.cloud_init_vm[name].ipv4_address

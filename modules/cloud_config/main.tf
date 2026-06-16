@@ -11,7 +11,6 @@ resource "proxmox_virtual_environment_file" "cloud_config" {
     file_name = "${var.target_node}-${var.name}.cloud-config.yaml"
     data      = <<-EOF
     #cloud-config
-    hostname: ${var.name}
     package_update: true
     package_upgrade: true
     packages:

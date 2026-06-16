@@ -1,10 +1,3 @@
-module "cloud_config" {
-  source = "../cloud_config"
-
-  name        = var.name
-  target_node = var.target_node
-}
-
 resource "proxmox_virtual_environment_vm" "vm" {
   name      = var.name
   node_name = var.target_node
@@ -24,8 +17,7 @@ resource "proxmox_virtual_environment_vm" "vm" {
   }
 
   initialization {
-    user_data_file_id = module.cloud_config.cloud_config_id
-    datastore_id      = var.data_store
+    datastore_id = var.data_store
 
     ip_config {
       ipv4 {

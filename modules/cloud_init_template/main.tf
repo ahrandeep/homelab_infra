@@ -1,25 +1,8 @@
-data "local_sensitive_file" "ssh_public_key" {
-  filename = pathexpand("~/.ssh/id_ed25519.pub")
-}
+module "cloud_config" {
+  source = "../cloud_config"
 
-resource "proxmox_virtual_environment_file" "vendor_data" {
-  content_type = "snippets"
-  datastore_id = "local"
-  node_name    = var.target_node
-
-  source_raw {
-    file_name = "${var.target_node}-${var.name}.vendor_data.yaml"
-    data      = <<-EOF
-    #cloud-config
-    package_update: true
-    package_upgrade: true
-    packages:
-      - qemu-guest-agent
-    runcmd:
-      - systemctl enable qemu-guest-agent
-      - reboot
-    EOF
-  }
+  target_node = var.target_node
+  name        = var.name
 }
 
 resource "proxmox_download_file" "ubuntu_cloud_image" {
@@ -37,7 +20,7 @@ resource "proxmox_virtual_environment_vm" "vm_template" {
   name      = var.name
   node_name = var.target_node
   template  = true
-  started   = false
+  started   = true
 
   agent {
     enabled = true
@@ -47,8 +30,8 @@ resource "proxmox_virtual_environment_vm" "vm_template" {
   stop_on_destroy = true
 
   initialization {
-    #    vendor_data_file_id = proxmox_virtual_environment_file.vendor_data.id
-    datastore_id = var.data_store
+    user_data_file_id = module.cloud_config.cloud_config_id
+    datastore_id      = var.data_store
 
     ip_config {
       ipv4 {
