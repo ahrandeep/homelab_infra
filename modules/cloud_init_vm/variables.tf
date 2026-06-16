@@ -1,6 +1,11 @@
-variable "cloud_image_id" {
+variable "cloud_template_vm_id" {
   type        = string
-  description = "ID for the cloud image to use for the VM"
+  description = "ID for the template to use for the VM"
+}
+
+variable "cloud_template_node_name" {
+  type        = string
+  description = "Node where the cloud template is stored"
 }
 
 variable "target_node" {

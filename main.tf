@@ -6,29 +6,31 @@ locals {
   }
 }
 
-resource "proxmox_download_file" "ubuntu_cloud_image" {
-  content_type       = "import"
-  datastore_id       = "local"
-  file_name          = "resolute-server-cloudimg-amd64.img.qcow2"
-  node_name          = "pve"
-  url                = "https://cloud-images.ubuntu.com/resolute/current/resolute-server-cloudimg-amd64.img"
-  checksum           = "dced94c031cc1f23dee14419a3723a5b110df9938de0ac31913a2bfd07c755b4"
-  checksum_algorithm = "sha256"
+module "cloud_init_template" {
+  source = "./modules/cloud_init_template"
+
+  target_node    = var.template_config.target_node
+  name           = var.template_config.name
+  cpu            = var.template_config.cpu
+  memory         = var.template_config.memory
+  network_device = var.template_config.network_device
+  data_store     = var.template_config.data_store
 }
 
 module "cloud_init_vm" {
-  depends_on = [proxmox_download_file.ubuntu_cloud_image]
+  depends_on = [module.cloud_init_template]
   for_each   = local.target_servers
 
   source = "./modules/cloud_init_vm"
 
-  cloud_image_id = proxmox_download_file.ubuntu_cloud_image.id
-  target_node    = each.value.target_node
-  name           = each.value.name
-  cpu            = each.value.cpu
-  memory         = each.value.memory
-  network_device = each.value.network_device
-  data_store     = each.value.data_store
+  cloud_template_vm_id     = module.cloud_init_template.vm_id
+  cloud_template_node_name = module.cloud_init_template.node_name
+  target_node              = each.value.target_node
+  name                     = each.value.name
+  cpu                      = each.value.cpu
+  memory                   = each.value.memory
+  network_device           = each.value.network_device
+  data_store               = each.value.data_store
 }
 
 

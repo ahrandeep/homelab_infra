@@ -1,37 +1,11 @@
-data "local_sensitive_file" "ssh_public_key" {
-  filename = pathexpand("~/.ssh/id_ed25519.pub")
+module "cloud_config" {
+  source = "../cloud_config"
+
+  name        = var.name
+  target_node = var.target_node
 }
 
-resource "proxmox_virtual_environment_file" "cloud_config" {
-  content_type = "snippets"
-  datastore_id = "local"
-  node_name    = var.target_node
-
-  source_raw {
-    file_name = "${var.target_node}-${var.name}.cloud-config.yaml"
-    data      = <<-EOF
-    #cloud-config
-    hostname: ${var.name}
-    package_update: true
-    package_upgrade: true
-    packages:
-      - qemu-guest-agent
-    users:
-      - default
-      - name: ubuntu
-        groups: sudo
-        shell: /bin/bash
-        ssh-authorized-keys:
-          - "${trimspace(data.local_sensitive_file.ssh_public_key.content)}"
-        sudo: ALL=(ALL) NOPASSWD:ALL
-    runcmd:
-      - systemctl enable qemu-guest-agent
-      - reboot
-    EOF
-  }
-}
-
-resource "proxmox_virtual_environment_vm" "ubuntu_vm" {
+resource "proxmox_virtual_environment_vm" "vm" {
   name      = var.name
   node_name = var.target_node
 
@@ -42,8 +16,15 @@ resource "proxmox_virtual_environment_vm" "ubuntu_vm" {
 
   stop_on_destroy = true
 
+  clone {
+    vm_id     = var.cloud_template_vm_id
+    full      = true
+    retries   = 5
+    node_name = var.cloud_template_node_name
+  }
+
   initialization {
-    user_data_file_id = proxmox_virtual_environment_file.cloud_config.id
+    user_data_file_id = module.cloud_config.cloud_config_id
     datastore_id      = var.data_store
 
     ip_config {
@@ -72,7 +53,6 @@ resource "proxmox_virtual_environment_vm" "ubuntu_vm" {
 
   disk {
     datastore_id = var.data_store
-    import_from  = var.cloud_image_id
     interface    = "virtio0"
     iothread     = true
     discard      = "on"
