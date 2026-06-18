@@ -11,14 +11,10 @@ variable "target_servers" {
   description = "List of VMs to create with desired config"
 }
 
-variable "template_config" {
+variable "template_info" {
   type = object({
-    target_node    = string
-    name           = string
-    cpu            = number
-    memory         = number
-    network_device = string
-    data_store     = string
+    vm_id     = number
+    node_name = string
   })
-  description = "Desired config for template"
+  description = "VM ID & node name of the template used to generate nodes"
 }

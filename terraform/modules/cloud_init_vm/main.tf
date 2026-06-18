@@ -5,6 +5,9 @@ resource "proxmox_virtual_environment_vm" "vm" {
   agent {
     enabled = true
     timeout = "5m"
+    wait_for_ip {
+      ipv4 = true
+    }
   }
 
   stop_on_destroy = true

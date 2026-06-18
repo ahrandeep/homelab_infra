@@ -3,6 +3,7 @@
 # add secrets from .env to environmental variables
 set -a
 source .env
+export PROXMOX_HOST=$(echo $PROXMOX_VE_ENDPOINT | sed -E -e 's/^.*:\/\///' -e 's/:.*$//')
 set +a
 
 # check that ssh key passphrase has been entered for ssh agent (prompt if not)
@@ -16,5 +17,3 @@ if [[ ! -L ./.git/hooks/pre-commit ]]; then
     ln -sf ../../git_hooks/pre-commit ./.git/hooks/pre-commit
     echo "pre-commit git hook symlink created"
 fi
-
-tofu init
