@@ -1,6 +1,7 @@
 resource "proxmox_virtual_environment_vm" "vm" {
-  name      = var.name
   node_name = var.target_node
+  name      = var.name
+  vm_id     = var.vm_id
 
   agent {
     enabled = true
@@ -13,10 +14,10 @@ resource "proxmox_virtual_environment_vm" "vm" {
   stop_on_destroy = true
 
   clone {
-    vm_id     = var.cloud_template_vm_id
+    vm_id     = var.clone_vm_id
     full      = true
     retries   = 5
-    node_name = var.cloud_template_node_name
+    node_name = var.clone_node_name
   }
 
   initialization {
@@ -24,6 +25,10 @@ resource "proxmox_virtual_environment_vm" "vm" {
 
     ip_config {
       ipv4 {
+        address = "${var.vm_ip}/24"
+        gateway = var.gateway
+      }
+      ipv6 {
         address = "dhcp"
       }
     }
@@ -61,4 +66,6 @@ resource "proxmox_virtual_environment_vm" "vm" {
   operating_system {
     type = "l26"
   }
+
+  tags = var.tags
 }

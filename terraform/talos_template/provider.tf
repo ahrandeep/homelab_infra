@@ -4,6 +4,10 @@ terraform {
       source  = "bpg/proxmox"
       version = "0.109.0"
     }
+    talos = {
+      source  = "siderolabs/talos"
+      version = "0.11.0"
+    }
   }
 }
 
@@ -16,3 +20,5 @@ provider "proxmox" {
   #PROXMOX_VE_SSH_USERNAME
   #PROXMOX_VE_SSH_PRIVATE_KEY
 }
+
+provider "talos" {}

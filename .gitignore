@@ -5,6 +5,8 @@
 *.env
 .env.*
 *.tfvars
+_out/
+
 
 # cleaning up
 .terraform/

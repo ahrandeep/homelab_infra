@@ -4,6 +4,8 @@
 set -a
 source .env
 export PROXMOX_HOST=$(echo $PROXMOX_VE_ENDPOINT | sed -E -e 's/^.*:\/\///' -e 's/:.*$//')
+export TALOSCONFIG=$(pwd)/terraform/talos_nodes/_out/talosconfig
+export KUBECONFIG=$(pwd)/terraform/talos_nodes/_out/kubeconfig
 set +a
 
 # check that ssh key passphrase has been entered for ssh agent (prompt if not)
